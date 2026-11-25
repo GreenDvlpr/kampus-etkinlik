@@ -1,12 +1,12 @@
-# Kampüs Etkinlikleri - Backend (Sprint 8: MongoDB ve Mongoose)
+# Kampüs Etkinlikleri - Backend (Sprint 9: Tam CRUD)
 
 **Öğrenci Adı Soyadı:** Bekir Tuna Karamsal  
 **Öğrenci Numarası:** 2416501428  
-**Ders:** Web Teknolojileri ve Programlama 
+**Ders:** Web Teknolojileri ve Programlama  
 
 ---
 
-## 🚀 Çalıştırma Komutları
+## 🚀 Çalıştırma ve Test Komutları
 
 Projeyi yerel ortamda çalıştırmak için:
 
@@ -17,14 +17,16 @@ cd backend
 # 2. Bağımlılıkları yükleyin
 npm install
 
-# 3. Veritabanını 6 örnek kayıtla doldurun (seed)
+# 3. Veritabanını 6 örnek kayıtla doldurun (en az 2'si geçmiş tarihli)
 npm run seed
 
-# 4. Geliştirme sunucusunu başlatın (--watch modu)
+# 4. Geliştirme sunucusunu başlatın
 npm run dev
+```
 
-# veya üretim modunda çalıştırmak için:
-npm start
+### Newman ile Otomatik Testleri Çalıştırma (18 İstek, 45 Test):
+```bash
+newman run https://webdersi.vercel.app/test.json
 ```
 
 ---
@@ -46,30 +48,38 @@ MONGODB_URI=mongodb+srv://<kullanici>:<sifre>@<cluster>.mongodb.net/kampus
 
 | Method | Endpoint | Amaç | Başarılı | Hata | Durum |
 |---|---|---|---|---|---|
-| **GET** | `/health` | Sunucu sağlık kontrolü ve öğrenci no | 200 | — | Aktif |
-| **GET** | `/events` | Tüm etkinlikler listesi (isteğe bağlı `?category=...`, tarihe göre sıralı) | 200 | — | Aktif |
-| **GET** | `/events/:id` | Belirtilen MongoDB `_id`'ye sahip tekil etkinlik | 200 | 404 | Aktif |
-| **POST** | `/events` | Yeni etkinlik oluşturma (Schema doğrulamalı) | 201 | 400 | Aktif |
-| **PATCH** | `/events/:id` | Etkinlik güncelleme | 200 | 400, 404 | Sprint 9 |
-| **DELETE** | `/events/:id` | Etkinlik silme | 204 | 404 | Sprint 9 |
+| **GET** | `/health` | Sunucu sağlık kontrolü ve öğrenci no | 200 | — | çalışıyor |
+| **GET** | `/events` | Tüm etkinlikler (`?search=` ve `?category=` filtreleme destekli) | 200 | — | çalışıyor |
+| **GET** | `/events/upcoming` | Bugün ve sonrası etkinlikler (tarihe göre artan sıralı) | 200 | — | çalışıyor |
+| **GET** | `/events/:id` | Belirtilen MongoDB `_id`'ye sahip tekil etkinlik | 200 | 404 | çalışıyor |
+| **POST** | `/events` | Yeni etkinlik oluşturma (Schema doğrulamalı) | 201 | 400 | çalışıyor |
+| **PATCH** | `/events/:id` | Etkinlik güncelleme (sadece gönderilen alanlar, korunan alan kontrolü) | 200 | 400, 404 | çalışıyor |
+| **DELETE** | `/events/:id` | Etkinlik silme | 204 | 404 | çalışıyor |
+
+---
+
+## 📅 Tarih Formatı Kuralı
+
+- **API Girdi ve Çıktısı:** Tüm tarihler `"GG-AA-YYYY"` (örn: `"15-10-2026"`, `"25-12-2026"`) biçimindedir.
+- **Veritabanı Saklama:** MongoDB içinde gerçek `Date` nesnesi olarak saklanır; böylece `$gte` sorguları ve kronolojik sıralama hatasız çalışır.
+- **Dönüşüm:** `src/utils/date.js` modülü (`parseDate`, `formatDate`, `todayStart`) ve Mongoose getter/setter (`toJSON: { getters: true }`) ile sağlanır.
 
 ---
 
 ## 📊 HTTP Durum Kodları (Status Codes)
 
-- **200 OK:** İstek başarılı (GET /health, GET /events, GET /events/:id).
-- **201 Created:** Yeni kayıt MongoDB'de oluşturuldu, `_id` ve timestamps ile döndü (POST /events).
-- **204 No Content:** İçerik yok / silme başarılı (DELETE /events/:id - Sprint 9).
-- **400 Bad Request:** Mongoose şema doğrulama hatası (`ValidationError` - eksik veya kural dışı alan).
+- **200 OK:** İstek başarılı (GET /health, GET /events, GET /events/upcoming, GET /events/:id, PATCH /events/:id).
+- **201 Created:** Yeni kayıt oluşturuldu, `_id` ve timestamps ile döndü (POST /events).
+- **204 No Content:** Silme başarılı, yanıt gövdesi boş (DELETE /events/:id).
+- **400 Bad Request:** Şema doğrulama, geçersiz tarih formatı, boş gövde veya korunan alan (`_id` vb.) değiştirme hatası.
 - **404 Not Found:** Kayıt veya rota bulunamadı (`isValidObjectId` false veya `findById` null).
-- **500 Server Error:** Beklenmeyen sunucu hataları (hata middleware'i tarafından yakalanır).
+- **500 Server Error:** Beklenmeyen sunucu hataları (4 parametreli hata middleware'i ile yakalanır).
 
 ---
 
-## ⚠️ Hata Yanıt Formatı
+## ⚠️ Standart Hata Formatı
 
-Tüm hatalar standart JSON biçiminde döner:
-
+Tüm hatalar standart JSON formatında döner:
 ```json
 {
   "error": {
@@ -78,23 +88,10 @@ Tüm hatalar standart JSON biçiminde döner:
 }
 ```
 
-Örnek 400 Şema Doğrulama Hatası:
-```json
-{
-  "error": {
-    "message": "Event validation failed: date: Path `date` is required., category: Path `category` is required."
-  }
-}
-```
-
 ---
 
-## 📬 Postman Test Koleksiyonu
+## 📬 Test Koleksiyonu ve Sonuçları
 
-Postman v2.1 formatındaki test istekleri `backend/requests/kampus-api.json` dosyasına eklenmiştir:
-1. `GET http://localhost:3000/health` (200 OK - `student: "2416501428"`)
-2. `GET http://localhost:3000/events` (200 OK - 6 kayıt, her birinde `_id`, `createdAt`, `updatedAt`)
-3. `GET http://localhost:3000/events/:id` (200 OK - MongoDB `_id` ile tek etkinlik)
-4. `GET http://localhost:3000/events/111111` (404 Not Found - geçersiz ID kontrolü)
-5. `POST http://localhost:3000/events` (201 Created - tam veri)
-6. `POST http://localhost:3000/events` (400 Bad Request - eksik veri)
+- Koleksiyon dosyası: `backend/requests/kampus-api.json`
+- Test koşum çıktısı: `backend/requests/run-results.json`
+- **Sonuç:** 18 istek, 45 test, 0 hata (Tamamı Başarılı / All tests 45 · Errors 0).
