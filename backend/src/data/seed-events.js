@@ -1,56 +1,56 @@
 export const seedEvents = [
   {
-    title: "Girişimcilik ve İnovasyon Zirvesi 2026",
+    title: "Kariyer Günleri 2026",
     category: "Seminer",
     capacity: 120,
-    date: "2026-11-20",
-    time: "13:30",
-    location: "Merkez Kongre ve Kültür Merkezi Salon 1",
-    description: "Başarılı teknoloji girişimcilerinden startup kurma deneyimleri ve yatırım süreçleri."
+    date: "01-12-2026",
+    time: "14:00",
+    location: "A Blok Konferans Salonu",
+    description: "Mezunlarla kariyer söyleşileri ve şirket stantları."
   },
   {
-    title: "Otonom Dron ve Görüntü İşleme Atölyesi",
+    title: "Robotik Atölyesi",
     category: "Atölye",
     capacity: 25,
-    date: "2026-11-25",
+    date: "15-10-2026",
     time: "10:00",
-    location: "Mühendislik Fakültesi Mekatronik Atölyesi",
-    description: "OpenCV ve mikrodenetleyiciler kullanarak otonom uçuş simülasyonu ve nesne takibi uygulaması."
+    location: "Bilgisayar Laboratuvarı 2",
+    description: "Arduino ile robotik uygulamalar ve sensör kullanımı."
   },
   {
-    title: "Bulut Bilişim ve DevOps Söyleşisi",
+    title: "Siber Güvenlik Söyleşisi",
     category: "Söyleşi",
     capacity: 60,
-    date: "2026-12-02",
+    date: "08-12-2026",
     time: "14:00",
-    location: "Mühendislik Fakültesi Mavi Amfi",
-    description: "Bulut mimarileri, CI/CD süreçleri ve Kubernetes orkestrasyonu üzerine sektör söyleşisi."
+    location: "B Blok Amfi 1",
+    description: "Sektörden uzmanlarla siber güvenlik ve savunma kariyeri."
   },
   {
-    title: "Veri Bilimi ve Makine Öğrenmesi Atölyesi",
-    category: "Atölye",
-    capacity: 35,
-    date: "2026-12-08",
-    time: "15:30",
-    location: "Yazılım Mühendisliği İleri Düzey Laboratuvarı",
-    description: "Python, Pandas ve Scikit-Learn kütüphaneleriyle veri analizi ve tahmin modelleri geliştirme."
-  },
-  {
-    title: "Siber Savunma ve Etik Hackerlık Semineri",
-    category: "Seminer",
-    capacity: 90,
-    date: "2026-12-15",
-    time: "11:00",
-    location: "Fen-Edebiyat Konferans Salonu",
-    description: "Ağ güvenliği, sızma testleri ve etik hackerlık prensiplerine dair kapsamlı sunum."
-  },
-  {
-    title: "Mikroservis Mimarileri ve Node.js Atölyesi",
+    title: "Web Tasarım Atölyesi",
     category: "Atölye",
     capacity: 30,
-    date: "2026-12-22",
+    date: "05-11-2026",
+    time: "15:00",
+    location: "Bilgisayar Laboratuvarı 1",
+    description: "HTML, CSS ve JavaScript ile modern web sayfaları tasarlama."
+  },
+  {
+    title: "Kodlama Yarışması",
+    category: "Yarışma",
+    capacity: 50,
+    date: "15-12-2026",
     time: "13:00",
-    location: "Bilgisayar Mühendisliği Laboratuvarı 4",
-    description: "Node.js, Express ve Docker ile ölçeklenebilir mikroservis tasarımı ve REST API geliştirme."
+    location: "Merkez Kütüphane Bilişim Salonu",
+    description: "Algoritma ve problem çözme yeteneklerinizi sergileyin."
+  },
+  {
+    title: "Yapay Zekâ Semineri",
+    category: "Seminer",
+    capacity: 90,
+    date: "17-12-2026",
+    time: "11:00",
+    location: "Fen Fakültesi Konferans Salonu",
+    description: "Büyük dil modelleri ve geleceğin yapay zekâ teknolojileri."
   }
 ];
