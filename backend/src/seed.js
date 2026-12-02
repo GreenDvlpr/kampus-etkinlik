@@ -1,11 +1,27 @@
 import "dotenv/config";
+import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 import { connectDatabase } from "./config/database.js";
 import { Event } from "./models/event-model.js";
+import { User } from "./models/user-model.js";
 import { seedEvents } from "./data/seed-events.js";
 
 await connectDatabase();
 await Event.deleteMany({});
-const created = await Event.insertMany(seedEvents);
-console.log(`${created.length} etkinlik eklendi`);
+await User.deleteMany({});
+
+const seedPasswordHash = await bcrypt.hash("seed-kampus-2026!", 10);
+const seedUser = await User.create({
+  name: "Kampüs Yöneticisi",
+  email: "seed@kampus.edu.tr",
+  passwordHash: seedPasswordHash,
+});
+
+const eventsWithOwner = seedEvents.map((event) => ({
+  ...event,
+  owner: seedUser._id,
+}));
+
+const created = await Event.insertMany(eventsWithOwner);
+console.log(`1 seed kullanıcısı ve ${created.length} etkinlik eklendi`);
 await mongoose.disconnect();
