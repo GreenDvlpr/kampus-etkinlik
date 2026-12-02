@@ -9,9 +9,14 @@ export async function connectDatabase() {
 
   if (uri.startsWith("mongodb+srv://")) {
     try {
-      dns.setServers(["8.8.8.8", "1.1.1.1"]);
+      const host = new URL(uri.replace("mongodb+srv://", "https://")).hostname;
+      await dns.promises.resolveSrv(`_mongodb._tcp.${host}`);
     } catch {
-      // Varsayılan sistem DNS ile devam et
+      try {
+        dns.setServers(["8.8.8.8", "1.1.1.1"]);
+      } catch {
+        // Varsayılan sistem DNS ile devam et
+      }
     }
   }
 
