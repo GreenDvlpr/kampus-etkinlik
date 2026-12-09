@@ -1,8 +1,8 @@
-# Kampüs Etkinlikleri Portalı (Sprint 10: Kimlik ve Yetki - JWT)
+# Kampüs Etkinlikleri Portalı (Sprint 11: Full-Stack Entegrasyon)
 
 **Canlı Vercel Adresi (Frontend):** [https://bekirtunakaramsal-fronted.vercel.app](https://bekirtunakaramsal-fronted.vercel.app) *(ve [https://bekir-six.vercel.app](https://bekir-six.vercel.app))*  
 **GitHub Deposu:** [https://github.com/GreenDvlpr/kampus-etkinlik](https://github.com/GreenDvlpr/kampus-etkinlik)  
-**Git Etiketleri (Tags):** `sprint-10`, `sprint-09`, `sprint-08`, `sprint-07`, `frontend`, `sprint-06`, `sprint-05`, `sprint-04`, `sprint-03`, `sprint-02`, `sprint-01`  
+**Git Etiketleri (Tags):** `sprint-11`, `sprint-10`, `sprint-09`, `sprint-08`, `sprint-07`, `frontend`, `sprint-06`, `sprint-05`, `sprint-04`, `sprint-03`, `sprint-02`, `sprint-01`  
 
 **Öğrenci Adı Soyadı:** Bekir Tuna Karamsal  
 **Öğrenci Numarası:** 2416501428  
@@ -11,31 +11,27 @@
 
 ---
 
-## 🚀 Proje Kurulumu ve Çalıştırma
+## 🚀 Proje Kurulumu ve Çalıştırma (İki Ayrı Sunucu)
 
-Projede aynı depo içinde iki bağımsız uygulama yer almaktadır:
-1. **Frontend:** React + Vite (localhost:5173)
-2. **Backend:** Node.js + Express + Mongoose + JWT REST API (localhost:3000)
+Projede aynı depo içinde iki uygulama yan yana çalışır:
+1. **Backend:** Node.js + Express + Mongoose + JWT (`http://localhost:3000`)
+2. **Frontend:** React + TypeScript + Vite + Axios (`http://localhost:5173`)
 
-### 1. Frontend Çalıştırma
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-### 2. Backend Çalıştırma ve Test
+### 1. Backend Kurulumu ve Başlatma
 ```bash
 cd backend
 npm install
-# .env.example dosyasını .env olarak kopyalayıp MONGODB_URI ve JWT_SECRET değerlerini girin
+# .env.example dosyasını .env olarak kopyalayıp MONGODB_URI, JWT_SECRET, JWT_EXPIRES_IN ve CORS_ORIGIN değerlerini girin
 npm run seed     # Veritabanını 1 seed kullanıcısı ve 6 örnek etkinlikle sıfırlayıp doldurur
-npm run dev      # Sunucuyu izleme modunda başlatır (PORT: 3000)
+npm run dev      # Backend sunucusunu başlatır (http://localhost:3000)
 ```
 
-### 3. Newman ile Otomatik Testleri Çalıştırma:
+### 2. Frontend Kurulumu ve Başlatma
 ```bash
-newman run backend/requests/kampus-api.json
+cd frontend
+npm install
+# .env.example dosyasını .env olarak kopyalayıp VITE_API_BASE_URL=http://localhost:3000 yazın
+npm run dev      # Vite geliştirme sunucusunu başlatır (http://localhost:5173)
 ```
 
 ---
@@ -44,36 +40,33 @@ newman run backend/requests/kampus-api.json
 
 ```text
 kampus-etkinlik/
-├── frontend/                        # React + Vite Tek Sayfa Uygulaması (değişmedi)
-├── backend/                         # Node.js + Express + MongoDB + JWT REST API (Sprint 10)
+├── frontend/                        # React + Vite + Axios Full-Stack Arayüzü (Sprint 11)
 │   ├── src/
-│   │   ├── app.js                   # Express, CORS, /health, /auth, /events, 404, hata yakalayıcı
+│   │   ├── api/
+│   │   │   ├── client.ts            # Ortak Axios istemcisi (VITE_API_BASE_URL, Bearer interceptor, hata yardımcısı)
+│   │   │   ├── auth-service.ts      # register, login, getCurrentUser
+│   │   │   └── event-service.ts     # getEvents, getUpcomingEvents, getEventById, create/update/delete
+│   │   ├── components/
+│   │   │   ├── auth/ProtectedRoute.tsx
+│   │   │   ├── events/ (EventCard, EventDetail, EventFilter, EventList)
+│   │   │   ├── forms/EventForm.tsx  # Çift tıklama korumalı kontrollü form
+│   │   │   └── layout/ (Header, Navigation, Footer)
+│   │   ├── context/
+│   │   │   ├── AuthContext.tsx      # Kullanıcı oturumu, localStorage token, /auth/me doğrulama
+│   │   │   └── EventsContext.tsx    # API'den yükleme, loading/error durumları, CRUD state senkronizasyonu
+│   │   ├── pages/                   # HomePage (/upcoming), EventsPage (API arama/filtre), EventDetailPage, Login/Register, Admin/Add/Edit
+│   │   ├── types/campus-event.ts    # _id, owner, User ve API payload tipleri
+│   │   └── utils/format-date.ts     # GG-AA-YYYY <-> YYYY-AA-GG dönüştürücüleri
+│   ├── .env.example                 # VITE_API_BASE_URL şablonu
+│   ├── .gitignore                   # .env koruması
+│   └── package.json                 # axios dahil bağımlılıklar
+├── backend/                         # Node.js + Express + MongoDB + JWT REST API
+│   ├── src/
+│   │   ├── app.js                   # CORS_ORIGIN kısıtlı cors({ origin: process.env.CORS_ORIGIN }), /health, /auth, /events
 │   │   ├── server.js                # JWT_SECRET kontrolü, veritabanı bağlantısı ve port dinleme
-│   │   ├── config/
-│   │   │   └── database.js          # Mongoose Atlas bağlantı modülü
-│   │   ├── middleware/
-│   │   │   └── auth.js              # Bearer JWT doğrulama middleware'i (requireAuth)
-│   │   ├── models/
-│   │   │   ├── user-model.js        # User şeması (unique lowercase email, passwordHash gizli toJSON)
-│   │   │   └── event-model.js       # Event şeması (GG-AA-YYYY getter/setter, owner ObjectId ref)
-│   │   ├── controllers/
-│   │   │   ├── auth-controller.js   # register (bcryptjs hash), login (JWT sign), me
-│   │   │   └── event-controller.js  # CRUD + sahiplik kontrolü (401/403/404)
-│   │   ├── routes/
-│   │   │   ├── auth-routes.js       # /auth/register, /auth/login, /auth/me
-│   │   │   └── event-routes.js      # GET açık; POST, PATCH, DELETE korumalı
-│   │   ├── utils/
-│   │   │   └── date.js              # parseDate, formatDate, todayStart yardımcı modülü
-│   │   ├── data/
-│   │   │   └── seed-events.js       # GG-AA-YYYY formatında 6 başlangıç etkinliği
-│   │   └── seed.js                  # Event + User temizliği, seed kullanıcısı ve 6 etkinlik
-│   ├── requests/
-│   │   ├── kampus-api.json          # Sprint 10 Auth + Sahiplik + CRUD Postman koleksiyonu
-│   │   └── run-results.json         # Newman koşum sonuçları
-│   ├── .env.example                 # PORT, MONGODB_URI, JWT_SECRET, JWT_EXPIRES_IN şablonu
-│   ├── .gitignore                   # node_modules/ ve .env koruması
-│   ├── package.json                 # express, cors, dotenv, mongoose, bcryptjs, jsonwebtoken
-│   └── README.md
+│   │   └── ...
+│   ├── .env.example                 # PORT, MONGODB_URI, JWT_SECRET, JWT_EXPIRES_IN, CORS_ORIGIN
+│   └── .gitignore
 ├── .gitignore
 ├── README.md
 └── vercel.json
@@ -81,17 +74,14 @@ kampus-etkinlik/
 
 ---
 
-## ✅ Sprint 10 Teslim Kontrol Listesi
+## ✅ Sprint 11 Teslim Kontrol Listesi
 
-- [x] Yeni kullanıcı kaydı `POST /auth/register` 201 dönüyor; aynı e-posta 409, eksik alan veya kısa parola 400 alıyor.
-- [x] Hiçbir yanıtta `passwordHash` görünmüyor (`toJSON` transform ile gizlendi).
-- [x] Veritabanında parolalar düz metin değil, `bcryptjs` hash olarak duruyor.
-- [x] `POST /auth/login` yanıtı `token` ve `user` alanlarını içeriyor.
-- [x] Yanlış parola ve kayıtsız e-posta aynı mesajla (`"Invalid email or password"`) 401 alıyor.
-- [x] `GET /auth/me` token olmadan, bozuk token'la veya `Bearer` ön eki olmadan 401 dönüyor; geçerli token ile 200 dönüyor.
-- [x] Token olmadan etkinlik oluşturulamıyor (401); `GET` istekleri herkese açık çalışıyor.
-- [x] Etkinliğin `owner`'ı token'dan (`req.user.id`) geliyor; body'ye yazılan `owner` dikkate alınmıyor.
-- [x] Başkasının etkinliğini değiştirmek (`PATCH`) veya silmek (`DELETE`) 403 dönüyor.
-- [x] Kendi etkinliğimi güncelleyebiliyor (200) ve silebiliyorum (204).
-- [x] `.env` repoda ve git geçmişinde yok, kodda yedek `JWT_SECRET` yok.
-- [x] Temiz klonda `npm install`, `npm run seed` ve `npm run dev` hatasız çalışıyor.
+- [x] Etkinlik listesi, yaklaşan etkinlikler, arama/filtre ve detay sayfası API'den geliyor; `frontend/src/data` klasörü silindi.
+- [x] Veri beklenirken `"Yükleniyor..."`, liste boşken `"Henüz etkinlik yok."`, sunucu kapalıysa hata mesajı, olmayan etkinlik detayında `"bulunamadı"` mesajı gösteriliyor.
+- [x] Kayıt (`409` aynı e-posta uyarısı) ve giriş (`401` `"E-posta ya da şifre hatalı."`) formları API'ye bağlı.
+- [x] Giriş yapınca kullanıcı adı menüde görünüyor; sayfa yenilenince `/auth/me` ile korunuyor; Çıkış düğmesi adı kaldırıp token'ı siliyor.
+- [x] Giriş yapmadan korumalı sayfalar (`/admin`, `/admin/new`, `/admin/:id/edit`) `/login` adresine yönlendiriyor.
+- [x] Etkinlik ekleme, düzenleme ve silme işlemleri sayfayı yenilemeden listeyi güncelliyor; çift gönderim düğme kilidiyle engellendi.
+- [x] Başkasının etkinliğinde Düzenle/Sil düğmeleri ve detaydaki güncelleme bağlantısı gizleniyor.
+- [x] Tüm istekler ortak Axios istemcisi üzerinden `VITE_API_BASE_URL` ile yapılıyor; kodda `fetch` veya sabit API adresi yok, `.env` dosyaları repoda değil.
+- [x] Backend yalnızca `process.env.CORS_ORIGIN` adresine izin veriyor.

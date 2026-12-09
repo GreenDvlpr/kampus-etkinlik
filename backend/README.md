@@ -43,9 +43,10 @@ PORT=3000
 MONGODB_URI=mongodb+srv://<kullanici>:<sifre>@<cluster>.mongodb.net/kampus
 JWT_SECRET=<uzun-rastgele-gizli-anahtar>
 JWT_EXPIRES_IN=1h
+CORS_ORIGIN=http://localhost:5173
 ```
 
-*(Not: Gerçek `.env` dosyası, veritabanı şifresi ve `JWT_SECRET` değeri güvenlik amacıyla `.gitignore` ile korunmakta olup GitHub'a gönderilmez. Kod içinde yedek (fallback) secret tanımlı değildir; `JWT_SECRET` yoksa `server.js` hata vererek durur).*
+*(Not: Gerçek `.env` dosyası, veritabanı şifresi ve `JWT_SECRET` değeri güvenlik amacıyla `.gitignore` ile korunmakta olup GitHub'a gönderilmez. `app.js` içinde CORS yalnızca `process.env.CORS_ORIGIN` adresine izin verir ve kod içinde yedek secret tanımlı değildir).*
 
 ---
 
