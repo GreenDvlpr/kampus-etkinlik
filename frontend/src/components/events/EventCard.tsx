@@ -17,7 +17,7 @@ export function EventCard({ event }: EventCardProps) {
       <p className="kart-yer">Yer: {event.location}</p>
       <p className="kart-kontenjan">Kontenjan: {event.capacity} kişi</p>
       <p className="kart-aciklama">{event.description}</p>
-      <Link to={`/events/${event.id}`} className="detay-link">
+      <Link to={`/events/${event._id}`} className="detay-link">
         Detayları gör
       </Link>
     </article>

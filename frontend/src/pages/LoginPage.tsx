@@ -1,16 +1,24 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
+import { getErrorMessage } from "../api/client";
+import { useAuth } from "../context/AuthContext";
 
 export function LoginPage() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
-  const [sent, setSent] = useState(false);
+  const [apiError, setApiError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const found: { email?: string; password?: string } = {};
+    if (submitting) return;
 
+    const found: { email?: string; password?: string } = {};
     if (!email.includes("@")) {
       found.email = "Geçerli bir e-posta girin.";
     }
@@ -19,16 +27,35 @@ export function LoginPage() {
     }
 
     setErrors(found);
-    setSent(Object.keys(found).length === 0);
+    if (Object.keys(found).length > 0) return;
+
+    setSubmitting(true);
+    setApiError("");
+    try {
+      await login(email.trim(), password);
+      navigate("/admin");
+    } catch (err) {
+      if (axios.isAxiosError(err) && err.response?.status === 401) {
+        setApiError("E-posta ya da şifre hatalı.");
+      } else {
+        setApiError(getErrorMessage(err));
+      }
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
     <div className="form-kart">
       <h2 className="bolum-baslik">Giriş Yap</h2>
 
-      {sent && (
-        <div className="basari-kutusu">
-          <p>Gerçek giriş Sprint 10'da</p>
+      {apiError && (
+        <div
+          className="hata-kutusu"
+          role="alert"
+          style={{ marginTop: 0, marginBottom: "1rem" }}
+        >
+          {apiError}
         </div>
       )}
 
@@ -61,11 +88,14 @@ export function LoginPage() {
           {errors.password && <span className="hata-metni">{errors.password}</span>}
         </div>
 
-        <button type="submit" className="btn btn-kaydet">
-          Giriş yap
+        <button type="submit" className="btn btn-kaydet" disabled={submitting}>
+          {submitting ? "Giriş yapılıyor..." : "Giriş yap"}
         </button>
 
-        <div className="auth-linkler" style={{ marginTop: "1rem", display: "flex", gap: "1rem", flexWrap: "wrap" }}>
+        <div
+          className="auth-linkler"
+          style={{ marginTop: "1rem", display: "flex", gap: "1rem", flexWrap: "wrap" }}
+        >
           <Link to="/forgot-password" className="btn-link">
             Şifremi unuttum
           </Link>

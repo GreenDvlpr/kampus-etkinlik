@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import type { CampusEvent } from "../../types/campus-event";
+import { useAuth } from "../../context/AuthContext";
 import { formatDate } from "../../utils/format-date";
 
 export interface EventDetailProps {
@@ -7,6 +8,9 @@ export interface EventDetailProps {
 }
 
 export function EventDetail({ event }: EventDetailProps) {
+  const { user } = useAuth();
+  const isOwner = user !== null && event.owner === user._id;
+
   return (
     <article className="detay-kapsayici">
       <div className="detay-icerik">
@@ -43,9 +47,11 @@ export function EventDetail({ event }: EventDetailProps) {
         <Link to="/events" className="btn btn-liste">
           &larr; Listeye dön
         </Link>
-        <Link to={`/admin/${event.id}/edit`} className="btn btn-guncelle">
-          Bu etkinliği güncelle
-        </Link>
+        {isOwner && (
+          <Link to={`/admin/${event._id}/edit`} className="btn btn-guncelle">
+            Bu etkinliği güncelle
+          </Link>
+        )}
       </div>
     </article>
   );

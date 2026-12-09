@@ -5,14 +5,21 @@ import { validateEvent } from "../../utils/validate-event";
 export interface EventFormProps {
   initialData: EventFormData;
   submitText: string;
-  onSubmit: (data: EventFormData) => void;
+  onSubmit: (data: EventFormData) => Promise<void> | void;
+  apiError?: string;
 }
 
 const categories: Category[] = ["Seminer", "Atölye", "Söyleşi", "Yarışma"];
 
-export function EventForm({ initialData, submitText, onSubmit }: EventFormProps) {
+export function EventForm({
+  initialData,
+  submitText,
+  onSubmit,
+  apiError,
+}: EventFormProps) {
   const [data, setData] = useState<EventFormData>(initialData);
   const [errors, setErrors] = useState<EventFormErrors>({});
+  const [submitting, setSubmitting] = useState(false);
 
   function handleChange(
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -24,17 +31,34 @@ export function EventForm({ initialData, submitText, onSubmit }: EventFormProps)
     }));
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting) return;
+
     const found = validateEvent(data);
     setErrors(found);
-    if (Object.keys(found).length === 0) {
-      onSubmit(data);
+    if (Object.keys(found).length > 0) return;
+
+    setSubmitting(true);
+    try {
+      await onSubmit(data);
+    } finally {
+      setSubmitting(false);
     }
   }
 
   return (
     <form className="form" noValidate onSubmit={handleSubmit}>
+      {apiError && (
+        <div
+          className="hata-kutusu"
+          role="alert"
+          style={{ marginTop: 0, marginBottom: "1rem" }}
+        >
+          {apiError}
+        </div>
+      )}
+
       <div className="form-grup">
         <label htmlFor="title">Etkinlik Adı</label>
         <input
@@ -135,8 +159,8 @@ export function EventForm({ initialData, submitText, onSubmit }: EventFormProps)
         )}
       </div>
 
-      <button type="submit" className="btn btn-kaydet">
-        {submitText}
+      <button type="submit" className="btn btn-kaydet" disabled={submitting}>
+        {submitting ? "Gönderiliyor..." : submitText}
       </button>
     </form>
   );

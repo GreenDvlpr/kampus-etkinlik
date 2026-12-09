@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { getErrorMessage } from "../api/client";
+import { useAuth } from "../context/AuthContext";
 
 interface RegisterErrors {
   name?: string;
@@ -9,17 +11,22 @@ interface RegisterErrors {
 }
 
 export function RegisterPage() {
+  const { register } = useAuth();
+  const navigate = useNavigate();
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [password2, setPassword2] = useState("");
   const [errors, setErrors] = useState<RegisterErrors>({});
-  const [sent, setSent] = useState(false);
+  const [apiError, setApiError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const found: RegisterErrors = {};
+    if (submitting) return;
 
+    const found: RegisterErrors = {};
     if (name.trim().length < 3) {
       found.name = "En az 3 karakter olmalı.";
     }
@@ -34,16 +41,31 @@ export function RegisterPage() {
     }
 
     setErrors(found);
-    setSent(Object.keys(found).length === 0);
+    if (Object.keys(found).length > 0) return;
+
+    setSubmitting(true);
+    setApiError("");
+    try {
+      await register(name.trim(), email.trim(), password);
+      navigate("/admin");
+    } catch (err) {
+      setApiError(getErrorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
     <div className="form-kart">
       <h2 className="bolum-baslik">Kayıt Ol</h2>
 
-      {sent && (
-        <div className="basari-kutusu">
-          <p>Kayıt başarılı! Gerçek kayıt Sprint 10'da.</p>
+      {apiError && (
+        <div
+          className="hata-kutusu"
+          role="alert"
+          style={{ marginTop: 0, marginBottom: "1rem" }}
+        >
+          {apiError}
         </div>
       )}
 
@@ -105,8 +127,8 @@ export function RegisterPage() {
           )}
         </div>
 
-        <button type="submit" className="btn btn-kaydet">
-          Kayıt ol
+        <button type="submit" className="btn btn-kaydet" disabled={submitting}>
+          {submitting ? "Kaydediliyor..." : "Kayıt ol"}
         </button>
 
         <div className="auth-linkler" style={{ marginTop: "1rem" }}>
