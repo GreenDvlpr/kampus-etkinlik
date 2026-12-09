@@ -1,4 +1,4 @@
-# Kampüs Etkinlikleri - Backend (Sprint 10: Kimlik ve Yetki)
+# Kampüs Etkinlikleri - Backend (Sprint 11: Full-Stack Entegrasyon)
 
 **Öğrenci Adı Soyadı:** Bekir Tuna Karamsal  
 **Öğrenci Numarası:** 2416501428  
@@ -18,7 +18,7 @@ cd backend
 npm install
 
 # 3. .env dosyasını .env.example şablonuna göre oluşturup doldurun
-# (MONGODB_URI, JWT_SECRET, JWT_EXPIRES_IN)
+# (MONGODB_URI, JWT_SECRET, JWT_EXPIRES_IN, CORS_ORIGIN)
 
 # 4. Veritabanını 1 seed kullanıcısı ve 6 örnek etkinlikle doldurun
 npm run seed
